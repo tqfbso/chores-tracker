@@ -1,0 +1,71 @@
+-- =============================================================================
+-- Family Chores Tracker - Seed Data
+-- =============================================================================
+--
+-- HOW TO USE THIS SEED:
+--
+-- 1. First, run the migration (001_initial_schema.sql) to create the schema.
+--
+-- 2. Create users via the Supabase Auth Dashboard or API.
+--    Go to Authentication > Users > Add User in the Supabase Dashboard,
+--    or use the Supabase Admin API:
+--
+--      // Example: Create a parent user
+--      const { data, error } = await supabase.auth.admin.createUser({
+--        email: 'parent@family.com',
+--        password: 'password123',
+--        email_confirm: true,
+--        user_metadata: {
+--          display_name: 'Parent',
+--          role: 'parent',
+--          family_id: '<FAMILY_ID_FROM_STEP_3>',
+--          avatar_emoji: '👩'
+--        }
+--      })
+--
+--      // Example: Create a kid user
+--      const { data, error } = await supabase.auth.admin.createUser({
+--        email: 'kid1@family.com',
+--        password: 'password123',
+--        email_confirm: true,
+--        user_metadata: {
+--          display_name: 'Kid 1',
+--          role: 'kid',
+--          family_id: '<FAMILY_ID_FROM_STEP_3>',
+--          avatar_emoji: '🦄'
+--        }
+--      })
+--
+-- 3. The on_auth_user_created trigger will auto-create profiles.
+--    However, if you want the users to share the same family, you must
+--    create the family first (step 3 below), then pass that family_id
+--    in user_metadata when creating each user.
+--
+-- =============================================================================
+
+-- Step 1: Create the shared family
+-- Save the generated UUID and use it when creating users above.
+INSERT INTO public.families (id, name)
+VALUES ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Our Family');
+
+-- Step 2: Create users in Supabase Auth (see instructions above).
+-- Use family_id = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' in user_metadata.
+
+-- Step 3: After users are created via Auth, their profiles are auto-generated
+-- by the on_auth_user_created trigger. If you need to manually insert profiles
+-- (e.g., for testing), uncomment and fill in the user UUIDs below:
+--
+-- INSERT INTO public.profiles (id, family_id, display_name, role, avatar_emoji)
+-- VALUES
+--   ('<PARENT_USER_UUID>', 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Parent', 'parent', '👩'),
+--   ('<KID1_USER_UUID>',   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Kid 1', 'kid', '🦄'),
+--   ('<KID2_USER_UUID>',   'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'Kid 2', 'kid', '🌸');
+
+-- Step 4: Sample chores (uncomment and fill in UUIDs after creating users):
+--
+-- INSERT INTO public.chores (family_id, created_by, description, chore_date, status, amount_cents)
+-- VALUES
+--   ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '<KID1_USER_UUID>', 'Made my bed', CURRENT_DATE, 'pending', NULL),
+--   ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '<KID1_USER_UUID>', 'Washed the dishes', CURRENT_DATE - 1, 'approved', 200),
+--   ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '<KID2_USER_UUID>', 'Cleaned my room', CURRENT_DATE, 'pending', NULL),
+--   ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '<KID2_USER_UUID>', 'Fed the cat', CURRENT_DATE - 2, 'paid', 150);
